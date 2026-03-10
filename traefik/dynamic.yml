@@ -1,0 +1,80 @@
+# Traefik v3 Dynamic Configuration
+# Security-hardened TLS and HTTP headers
+
+http:
+  middlewares:
+    security-headers:
+      headers:
+        # HSTS - enforce HTTPS for 1 year, include subdomains, allow preload
+        stsSeconds: 31536000
+        stsIncludeSubdomains: true
+        stsPreload: true
+        forceSTSHeader: true
+        # XSS and content-type protection
+        browserXssFilter: true
+        contentTypeNosniff: true
+        # Clickjacking protection
+        customFrameOptionsValue: "SAMEORIGIN"
+        # Referrer and permissions policy
+        referrerPolicy: "strict-origin-when-cross-origin"
+        permissionsPolicy: "geolocation=(), microphone=(), camera=(), payment=(), usb=(), vr=()"
+        # Minimize fingerprinting - strip server identity headers
+        customResponseHeaders:
+          server: ""
+          x-powered-by: ""
+
+    # Rate-limiting middleware - production-ready defaults
+    rate-limit:
+      rateLimit:
+        average: 100
+        burst: 200
+        period: 1s
+        sourceCriterion:
+          ipStrategy:
+            depth: 1
+
+    # fail2ban middleware - bans IPs after repeated bad requests
+    fail2ban:
+      plugin:
+        fail2ban:
+          rules:
+            bantime: 3h
+            findtime: 10m
+            maxretry: 4
+            enabled: true
+            statuscode: "400,401,403-499"
+
+    # Souin HTTP cache middleware
+    souin-cache:
+      plugin:
+        souin:
+          default_cache:
+            ttl: 300s
+            stale: 1h
+            regex:
+              exclude: "/api/.*|/webhook/.*|/rest/.*|/healthz"
+          log_level: WARN
+
+    # CrowdSec bouncer middleware
+    crowdsec:
+      plugin:
+        bouncer:
+          enabled: true
+          logLevel: INFO
+          crowdsecMode: live
+          crowdsecLapiScheme: http
+          crowdsecLapiHost: crowdsec:8080
+          crowdsecLapiKey: "${CROWDSEC_BOUNCER_KEY}"
+          updateIntervalSeconds: 60
+          defaultDecisionSeconds: 60
+
+tls:
+  options:
+    default:
+      minVersion: VersionTLS13
+      sniStrict: true
+      curvePreferences:
+        - X25519
+        - CurveP384
+      alpnProtocols:
+        - h2

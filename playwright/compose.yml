@@ -1,0 +1,23 @@
+services:
+  playwright:
+    build: .
+    container_name: playwright
+    restart: unless-stopped
+    environment:
+      - SOCKS5_PROXY=${SOCKS5_PROXY:-}
+      - SOCKS5_USERNAME=${SOCKS5_USERNAME:-}
+      - SOCKS5_PASSWORD=${SOCKS5_PASSWORD:-}
+    ports:
+      - "${PLAYWRIGHT_PORT:-3000}:3000"
+    networks:
+      - proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.playwright.rule=Host(`${PLAYWRIGHT_HOST}`)"
+      - "traefik.http.routers.playwright.entrypoints=websecure"
+      - "traefik.http.routers.playwright.tls.certresolver=letsencrypt"
+      - "traefik.http.services.playwright.loadbalancer.server.port=3000"
+
+networks:
+  proxy:
+    external: true
