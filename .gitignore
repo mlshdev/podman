@@ -1,0 +1,22 @@
+# Environment files with secrets
+.env
+
+# ACME / Let's Encrypt certificates
+traefik/acme/acme.json
+
+# Service data directories
+*/data/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Node modules (playwright build)
+playwright/node_modules/

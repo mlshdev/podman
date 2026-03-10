@@ -1,0 +1,53 @@
+# Traefik v3 Dynamic Configuration
+# Security-hardened TLS and HTTP headers
+
+http:
+  middlewares:
+    security-headers:
+      headers:
+        # HSTS - enforce HTTPS for 1 year, include subdomains, allow preload
+        stsSeconds: 31536000
+        stsIncludeSubdomains: true
+        stsPreload: true
+        forceSTSHeader: true
+        # XSS and content-type protection
+        browserXssFilter: true
+        contentTypeNosniff: true
+        # Clickjacking protection
+        frameDeny: true
+        customFrameOptionsValue: "SAMEORIGIN"
+        # Referrer and permissions policy
+        referrerPolicy: "strict-origin-when-cross-origin"
+        permissionsPolicy: "geolocation=(), microphone=(), camera=(), payment=(), usb=(), vr=()"
+        # Minimize fingerprinting - strip server identity headers
+        customResponseHeaders:
+          server: ""
+          x-powered-by: ""
+
+tls:
+  options:
+    default:
+      minVersion: VersionTLS12
+      sniStrict: true
+      cipherSuites:
+        - TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384
+        - TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
+        - TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256
+        - TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
+        - TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305
+        - TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305
+      curvePreferences:
+        - X25519
+        - CurveP384
+      alpnProtocols:
+        - h2
+        - http/1.1
+    modern:
+      minVersion: VersionTLS13
+      sniStrict: true
+      curvePreferences:
+        - X25519
+        - CurveP384
+      alpnProtocols:
+        - h2
+        - http/1.1
