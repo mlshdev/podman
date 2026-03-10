@@ -14,8 +14,12 @@ services:
       - ./traefik.yml:/etc/traefik/traefik.yml:ro,z
       - ./dynamic.yml:/etc/traefik/dynamic.yml:ro,z
       - ./acme/acme.json:/etc/traefik/acme/acme.json:z
+      - traefik_logs:/var/log/traefik:z
     networks:
       - proxy
+    depends_on:
+      crowdsec:
+        condition: service_started
     labels:
       - "traefik.enable=true"
       # Dashboard routing
@@ -26,6 +30,27 @@ services:
       - "traefik.http.routers.traefik-dashboard.middlewares=traefik-auth"
       # Basic auth for dashboard access
       - "traefik.http.middlewares.traefik-auth.basicauth.users=${TRAEFIK_DASHBOARD_AUTH}"
+
+  crowdsec:
+    image: docker.io/crowdsecurity/crowdsec:latest
+    container_name: crowdsec
+    restart: unless-stopped
+    environment:
+      COLLECTIONS: "crowdsecurity/traefik crowdsecurity/appsec-virtual-patching crowdsecurity/appsec-generic-rules"
+      CUSTOM_HOSTNAME: crowdsec
+      BOUNCER_KEY_TRAEFIK: "${CROWDSEC_BOUNCER_KEY}"
+    volumes:
+      - traefik_logs:/var/log/traefik:ro
+      - ./acquis.yaml:/etc/crowdsec/acquis.yaml:ro,z
+      - crowdsec_db:/var/lib/crowdsec/data:z
+      - crowdsec_config:/etc/crowdsec:z
+    networks:
+      - proxy
+
+volumes:
+  traefik_logs:
+  crowdsec_db:
+  crowdsec_config:
 
 networks:
   proxy:

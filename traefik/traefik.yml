@@ -27,6 +27,11 @@ entryPoints:
         certResolver: letsencrypt
       middlewares:
         - security-headers@file
+        - rate-limit@file
+        - fail2ban@file
+        - crowdsec@file
+  metrics:
+    address: ":8082"
 
 providers:
   docker:
@@ -47,8 +52,28 @@ certificatesResolvers:
       httpChallenge:
         entryPoint: web
 
+experimental:
+  plugins:
+    fail2ban:
+      moduleName: github.com/tomMoulard/fail2ban
+      version: v0.8.9
+    souin:
+      moduleName: github.com/darkweak/souin/plugins/traefik
+      version: v1.7.8
+    bouncer:
+      moduleName: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
+      version: v1.5.1
+
 log:
   level: WARN
 
 accessLog:
+  filePath: /var/log/traefik/access.log
   bufferingSize: 100
+
+metrics:
+  prometheus:
+    entryPoint: metrics
+    addServicesLabels: true
+    addEntryPointsLabels: true
+    addRoutersLabels: true

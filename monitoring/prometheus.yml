@@ -1,0 +1,32 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  # Prometheus self-monitoring
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # Traefik metrics
+  - job_name: "traefik"
+    static_configs:
+      - targets: ["traefik:8082"]
+
+  # N8N metrics (requires N8N_METRICS=true in n8n .env)
+  - job_name: "n8n"
+    static_configs:
+      - targets: ["n8n:5678"]
+    metrics_path: /metrics
+
+  # CrowdSec metrics
+  - job_name: "crowdsec"
+    static_configs:
+      - targets: ["crowdsec:6060"]
+    metrics_path: /metrics
+
+  # Grafana self-monitoring
+  - job_name: "grafana"
+    static_configs:
+      - targets: ["grafana:3000"]
+    metrics_path: /metrics
