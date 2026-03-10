@@ -1,0 +1,19 @@
+[Unit]
+Description=Podman Compose - Playwright browser automation
+After=podman-proxy-network.service
+Requires=podman-proxy-network.service
+After=podman-compose-traefik.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=true
+WorkingDirectory=__REPO_DIR__/playwright
+ExecStartPre=-/usr/bin/podman compose down --remove-orphans
+ExecStart=/usr/bin/podman compose up -d --remove-orphans
+ExecStop=/usr/bin/podman compose down
+ExecReload=/usr/bin/podman compose up -d --remove-orphans
+TimeoutStartSec=300
+TimeoutStopSec=120
+
+[Install]
+WantedBy=default.target
