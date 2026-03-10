@@ -162,9 +162,11 @@ Rootless Podman runs in the user's session. By default, user services only run w
 
 The systemd services enforce proper startup ordering:
 
-1. **`podman-proxy-network`** — Creates the shared `proxy` network
+1. **`podman-proxy-network`** — Creates the shared `proxy` network (hard requirement for all services)
 2. **`podman-compose-traefik`** — Starts the reverse proxy (depends on proxy network)
-3. **All other services** — Start after the proxy network is available (soft dependency on Traefik)
+3. **All other services** — Start after the proxy network is available, and are ordered after Traefik
+
+> **Note:** Services have a **soft ordering dependency** on Traefik (`After=` without `Requires=`). This means they wait for Traefik to start first if it's enabled, but will still start independently if Traefik is disabled or fails. This is intentional — services function without Traefik, they just won't have reverse proxy routing.
 
 ## Directory Structure
 

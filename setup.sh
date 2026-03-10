@@ -48,7 +48,7 @@ preflight() {
         missing=1
     fi
 
-    if ! podman compose version &>/dev/null 2>&1; then
+    if ! podman compose version &>/dev/null; then
         error "podman compose is not available (install podman-compose or docker-compose)"
         missing=1
     fi
